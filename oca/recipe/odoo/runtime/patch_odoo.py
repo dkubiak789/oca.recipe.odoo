@@ -28,3 +28,13 @@ def do_patch(gevent_script_path):
         server.long_polling_pid = popen.pid
 
     PreforkServer.long_polling_spawn = long_polling_spawn
+
+    # Odoo 20 renamed the method and tracks several gevent servers by pid
+    if hasattr(PreforkServer, 'gevent_spawn'):
+        def gevent_spawn(server):
+            nargs = stripped_sys_argv()
+            cmd = [gevent_script_path, 'gevent'] + nargs[1:]
+            popen = subprocess.Popen(cmd)
+            server.servers_gevent[popen.pid] = popen
+
+        PreforkServer.gevent_spawn = gevent_spawn
